@@ -1,0 +1,356 @@
+<!-- sections/customer-reviews.liquid -->
+{%- assign reviews = section.blocks | where: 'type', 'review' -%}
+
+<div class="customer-reviews-section" 
+     id="customer-reviews-{{ section.id }}"
+     data-desktop-cards="{{ section.settings.desktop_cards }}"
+     data-tablet-cards="{{ section.settings.tablet_cards }}"
+     data-mobile-cards="{{ section.settings.mobile_cards }}"
+     data-auto-play="{{ section.settings.auto_play }}"
+     data-auto-play-speed="{{ section.settings.auto_play_speed }}">
+  <div class="container">
+    {% if section.settings.heading != blank %}
+      <h2 class="reviews-heading">{{ section.settings.heading }}</h2>
+    {% endif %}
+    
+    <div class="reviews-wrapper">
+      <div class="reviews-viewport">
+        <div class="reviews-container" id="reviews-container-{{ section.id }}">
+          {% for block in reviews %}
+            <div class="review-card" data-index="{{ forloop.index0 }}" {{ block.shopify_attributes }}>
+              <div class="review-content">
+                <p class="review-text">{{ block.settings.review_text }}</p>
+              </div>
+              
+              <div class="reviewer-info">
+                {% if block.settings.reviewer_image != blank %}
+                  <div class="reviewer-avatar">
+                    <img src="{{ block.settings.reviewer_image | img_url: '160x160', crop: 'center' }}" 
+                         alt="{{ block.settings.reviewer_name }}"
+                         width="80"
+                         height="80"
+                         loading="lazy">
+                  </div>
+                {% else %}
+                  <div class="reviewer-avatar placeholder">
+                    <span>{{ block.settings.reviewer_name | slice: 0 | upcase }}</span>
+                  </div>
+                {% endif %}
+                
+                <div class="reviewer-details">
+                  <h4 class="reviewer-name">{{ block.settings.reviewer_name }}</h4>
+                  <div class="star-rating">
+                    {%- assign rating = block.settings.rating | plus: 0 -%}
+                    {% for i in (1..5) %}
+                      {% if i <= rating %}
+                        <span class="star filled">★</span>
+                      {% else %}
+                        <span class="star">☆</span>
+                      {% endif %}
+                    {% endfor %}
+                  </div>
+                  {% if block.settings.reviewer_title != blank %}
+                    <p class="reviewer-title">{{ block.settings.reviewer_title }}</p>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+      
+      {% if reviews.size > 1 %}
+        <div class="reviews-navigation">
+          <button class="nav-btn prev-btn" id="prev-btn-{{ section.id }}" aria-label="Previous review">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M12.5 15L7.5 10L12.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          
+          <div class="pagination-dots" id="pagination-{{ section.id }}"></div>
+          
+          <button class="nav-btn next-btn" id="next-btn-{{ section.id }}" aria-label="Next review">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M7.5 5L12.5 10L7.5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+  
+  <style>
+  .customer-reviews-section {
+    padding: 72px 0 56px;
+    background: #ffffff;
+  }
+  .customer-reviews-section .container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+  .reviews-heading {
+    text-align: center;
+    font-size: 40px;
+    line-height: 1.25;
+    font-weight: 700;
+    color: #25354a;
+    margin: 0 0 36px;
+    letter-spacing: 0.3px;
+  }
+  .reviews-wrapper { position: relative; }
+  .reviews-viewport { overflow: hidden; }
+  .reviews-container {
+    display: flex;
+    transition: transform 0.5s ease-in-out;
+    will-change: transform;
+    gap: 32px;
+    padding: 8px 0; /* creates breathing room like screenshot */
+  }
+  .review-card {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 28px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+    border: 1px solid #eef1f5;
+    min-height: 220px;
+  }
+  .review-content { margin-bottom: 22px; }
+  .review-text {
+    margin: 0;
+    color: #515b6a;
+    font-size: 16px;
+    line-height: 1.7;
+    font-style: italic;
+  }
+  .reviewer-info { display: flex; align-items: center; gap: 16px; }
+  .reviewer-avatar {
+    width: 64px; height: 64px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+    border: 3px solid #f3f6f9;
+  }
+  .reviewer-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .reviewer-avatar.placeholder { display:flex; align-items:center; justify-content:center; color:#fff; background:linear-gradient(135deg,#5bbd7a,#2fae66); font-weight:700; font-size:20px; }
+  .reviewer-details { flex: 1; }
+  .reviewer-name { margin: 0 0 6px; color:#25354a; font-weight:600; font-size: 17px; }
+  .star-rating { display:flex; gap:3px; margin-bottom: 4px; }
+  .star { color:#d9dee7; font-size: 18px; }
+  .star.filled { color:#ffc107; }
+  .reviewer-title { margin:0; color:#8a94a6; font-size: 14px; }
+
+  .reviews-navigation {
+    display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 28px;
+  }
+  .nav-btn {
+    width: 56px; height: 56px; border-radius: 50%; border: 2px solid #dfe6ed; background: #ffffff; color: #2fae66; cursor: pointer; display:flex; align-items:center; justify-content:center; transition: all .25s ease;
+  }
+  .nav-btn:hover { border-color:#2fae66; background:#eaf6ef; }
+  .nav-btn:disabled { opacity:.45; cursor:not-allowed; }
+  .pagination-dots { display:flex; align-items:center; gap: 10px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; border: none; background:#d9dee7; cursor:pointer; transition: all .2s ease; }
+  .dot.active { background:#2fae66; transform: scale(1.15); }
+
+  @media (max-width: 1024px) {
+    .customer-reviews-section { padding: 64px 0 48px; }
+    .reviews-container { gap: 24px; }
+    .review-card { padding: 24px; }
+  }
+  @media (max-width: 768px) {
+    .reviews-heading { font-size: 32px; margin-bottom: 28px; }
+  }
+  @media (max-width: 480px) {
+    .reviews-heading { font-size: 28px; }
+    .nav-btn { width: 52px; height: 52px; }
+    .reviewer-avatar { width: 56px; height: 56px; }
+  }
+  </style>
+  
+  <script>
+  (function() {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initCarousel);
+    } else {
+      initCarousel();
+    }
+    
+    function initCarousel() {
+      const sectionId = '{{ section.id }}';
+      const sectionEl = document.getElementById(`customer-reviews-${sectionId}`);
+      const container = document.getElementById(`reviews-container-${sectionId}`);
+      const prevBtn = document.getElementById(`prev-btn-${sectionId}`);
+      const nextBtn = document.getElementById(`next-btn-${sectionId}`);
+      const pagination = document.getElementById(`pagination-${sectionId}`);
+      if (!container || !sectionEl) return;
+      
+      const cards = Array.from(container.querySelectorAll('.review-card'));
+      const totalCards = cards.length;
+      if (totalCards <= 1) {
+        if (prevBtn) prevBtn.style.display = 'none';
+        if (nextBtn) nextBtn.style.display = 'none';
+        if (pagination) pagination.style.display = 'none';
+        return;
+      }
+      
+      const desktopCards = parseInt(sectionEl.dataset.desktopCards) || 4;
+      const tabletCards = parseInt(sectionEl.dataset.tabletCards) || 2;
+      const mobileCards = parseInt(sectionEl.dataset.mobileCards) || 1;
+      const autoPlayEnabled = sectionEl.dataset.autoPlay === 'true';
+      const autoPlaySpeed = parseInt(sectionEl.dataset.autoPlaySpeed) || 5000;
+      
+      let cardsPerView = getCardsPerView();
+      let currentSlide = 0;
+      let totalSlides = Math.max(1, Math.ceil(totalCards / cardsPerView));
+      let autoplayTimer = null;
+      
+      setCardBasis();
+      buildDots();
+      goToSlide(0, false);
+      startAutoplay();
+      bindEvents();
+      
+      function getCardsPerView() {
+        const w = window.innerWidth;
+        if (w <= 480) return mobileCards;
+        if (w <= 1024) return tabletCards;
+        return desktopCards;
+      }
+      
+      function setCardBasis() {
+        const viewport = container.parentElement; // .reviews-viewport
+        const gap = parseFloat(getComputedStyle(container).columnGap || getComputedStyle(container).gap || '32');
+        const viewportWidth = viewport.clientWidth;
+        const cardWidth = Math.floor((viewportWidth - gap * (cardsPerView - 1)) / cardsPerView);
+        cards.forEach(card => { card.style.flex = `0 0 ${cardWidth}px`; });
+      }
+      
+      function buildDots() {
+        if (!pagination) return;
+        pagination.innerHTML = '';
+        for (let i = 0; i < totalSlides; i++) {
+          const dot = document.createElement('button');
+          dot.className = `dot${i === 0 ? ' active' : ''}`;
+          dot.setAttribute('aria-label', `Go to slide ${i + 1}`);
+          dot.addEventListener('click', () => goToSlide(i));
+          pagination.appendChild(dot);
+        }
+      }
+      
+      function updateDots() {
+        if (!pagination) return;
+        const dots = pagination.querySelectorAll('.dot');
+        dots.forEach((d, i) => d.classList.toggle('active', i === currentSlide));
+      }
+      
+      function goToSlide(slideIndex, animate = true) {
+        currentSlide = Math.max(0, Math.min(slideIndex, totalSlides - 1));
+        const viewport = container.parentElement;
+        const card = cards[0];
+        const style = getComputedStyle(container);
+        const gap = parseFloat(style.columnGap || style.gap || '32');
+        const translateX = currentSlide * (card.offsetWidth + gap) * cardsPerView;
+        container.style.transitionDuration = animate ? '500ms' : '0ms';
+        container.style.transform = `translateX(-${translateX}px)`;
+        updateButtons();
+        updateDots();
+      }
+      
+      function nextSlide() {
+        if (currentSlide < totalSlides - 1) {
+          goToSlide(currentSlide + 1);
+        } else {
+          goToSlide(0);
+        }
+      }
+      function prevSlide() {
+        if (currentSlide > 0) {
+          goToSlide(currentSlide - 1);
+        } else {
+          goToSlide(totalSlides - 1);
+        }
+      }
+      function updateButtons() {
+        if (prevBtn) prevBtn.disabled = (currentSlide === 0);
+        if (nextBtn) nextBtn.disabled = (currentSlide === totalSlides - 1);
+      }
+      
+      function startAutoplay() {
+        stopAutoplay();
+        if (autoPlayEnabled) {
+          autoplayTimer = setInterval(nextSlide, autoPlaySpeed);
+        }
+      }
+      function stopAutoplay() { if (autoplayTimer) { clearInterval(autoplayTimer); autoplayTimer = null; } }
+      
+      function bindEvents() {
+        if (nextBtn) nextBtn.addEventListener('click', nextSlide);
+        if (prevBtn) prevBtn.addEventListener('click', prevSlide);
+        
+        sectionEl.addEventListener('mouseenter', stopAutoplay);
+        sectionEl.addEventListener('mouseleave', startAutoplay);
+        
+        let startX = 0; let dragging = false;
+        container.addEventListener('touchstart', (e) => { dragging = true; startX = e.touches[0].clientX; stopAutoplay(); }, { passive: true });
+        container.addEventListener('touchend', (e) => {
+          if (!dragging) return; dragging = false;
+          const diff = e.changedTouches[0].clientX - startX;
+          if (Math.abs(diff) > 50) { if (diff < 0) nextSlide(); else prevSlide(); }
+          startAutoplay();
+        });
+        
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(() => {
+            const prevPerView = cardsPerView;
+            cardsPerView = getCardsPerView();
+            totalSlides = Math.max(1, Math.ceil(totalCards / cardsPerView));
+            setCardBasis();
+            buildDots();
+            const approxIndex = Math.min(currentSlide, totalSlides - 1);
+            goToSlide(approxIndex, false);
+            startAutoplay();
+          }, 200);
+        });
+      }
+    }
+  })();
+  </script>
+</div>
+
+{% schema %}
+{
+  "name": "Customer Reviews",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Section Heading", "default": "What Do Our Customers Say" },
+    { "type": "range", "id": "desktop_cards", "label": "Cards to show on desktop", "min": 1, "max": 5, "step": 1, "default": 4 },
+    { "type": "range", "id": "tablet_cards", "label": "Cards to show on tablet", "min": 1, "max": 3, "step": 1, "default": 2 },
+    { "type": "range", "id": "mobile_cards", "label": "Cards to show on mobile", "min": 1, "max": 2, "step": 1, "default": 1 },
+    { "type": "checkbox", "id": "auto_play", "label": "Enable Auto-play", "default": true },
+    { "type": "range", "id": "auto_play_speed", "label": "Auto-play Speed (ms)", "min": 3000, "max": 9000, "step": 1000, "default": 5000 }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Customer Review",
+      "settings": [
+        { "type": "textarea", "id": "review_text", "label": "Review Text", "default": "This product exceeded my expectations. The quality is amazing and the customer service was outstanding!" },
+        { "type": "text", "id": "reviewer_name", "label": "Customer Name", "default": "John Doe" },
+        { "type": "text", "id": "reviewer_title", "label": "Customer Title (Optional)", "info": "e.g., Verified Buyer, Long-time Customer" },
+        { "type": "image_picker", "id": "reviewer_image", "label": "Customer Photo (Optional)" },
+        { "type": "range", "id": "rating", "label": "Star Rating", "min": 1, "max": 5, "step": 1, "default": 5 }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Customer Reviews",
+      "blocks": [
+        { "type": "review", "settings": { "review_text": "A variety of ways to use my favourite coconut oil and honey. My skin feels nourished, my cuticles are soft, my lips are smooth, and many other benefits come from using them!", "reviewer_name": "Minerva Thakur", "rating": 5 } },
+        { "type": "review", "settings": { "review_text": "Their ghee helped solve my acid reflux problem. While cooking with wood pressed oils imparts a unique taste and I feel lighter.", "reviewer_name": "Lakshmi Dev", "rating": 5 } },
+        { "type": "review", "settings": { "review_text": "This ghee is the most healthy option out there for children. I use it regularly for my daughter and she loves the taste.", "reviewer_name": "Dr Shagun Walia", "rating": 5 } },
+        { "type": "review", "settings": { "review_text": "Works very well for holistic topical honey, it is very sweet like nobody's business :)", "reviewer_name": "Pankaj Tiwa", "rating": 5 } }
+      ]
+    }
+  ]
+}
+{% endschema %}
+
